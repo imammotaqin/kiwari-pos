@@ -243,22 +243,21 @@ function DetailModal({
               ? `Pembayaran: ${order.customer_payment === "QRIS" ? "QRIS" : "Tunai"}. Setelah dicetak & dibayar, tandai selesai.`
               : "Pesanan ini sudah diproses."}
           </p>
-          <div className="flex gap-2">
-            {isPending && (
-              <button
-                onClick={() => onCancel(order)}
-                className="flex-1 rounded-lg border border-brown/20 py-2 text-xs font-semibold text-brown hover:bg-brown/5"
-              >
-                Batalkan
-              </button>
-            )}
+          {isPending ? (
+            <button
+              onClick={() => onCancel(order)}
+              className="w-full rounded-lg border border-brown/20 py-2 text-xs font-semibold text-brown hover:bg-brown/5"
+            >
+              Batalkan
+            </button>
+          ) : (
             <button
               onClick={() => onRemove(order)}
-              className="flex-1 rounded-lg border border-red-200 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+              className="w-full rounded-lg border border-red-200 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
             >
-              Hapus Pesanan
+              🗑️ Hapus Pesanan
             </button>
-          </div>
+          )}
         </div>
       </div>
     </div>
