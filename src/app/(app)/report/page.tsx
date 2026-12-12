@@ -18,6 +18,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { rupiah, rupiahShort, jakartaDateKey, lastDayKeys, keyToLabel, monthKeys } from "@/lib/format";
 import { PAYMENT_LABEL, type PaymentMethod } from "@/lib/types";
+import { downloadReportPdf } from "@/lib/reportPdf";
 
 type Period = "7d" | "30d" | "month";
 
@@ -118,6 +119,18 @@ export default function ReportPage() {
     return { total, count, avg, best };
   }, [daily]);
 
+  const periodLabel = period === "7d" ? "7 Hari" : period === "30d" ? "30 Hari" : "Bulan Ini";
+
+  function handleDownloadPdf() {
+    downloadReportPdf({
+      periodLabel,
+      summary: { total: summary.total, count: summary.count, avg: summary.avg },
+      daily,
+      topProducts,
+      payments,
+    });
+  }
+
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -125,7 +138,14 @@ export default function ReportPage() {
           <h1 className="font-display text-xl font-bold">Laporan Penjualan</h1>
           <p className="text-sm text-brown/60">Omzet, tren & menu terlaris</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handleDownloadPdf}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-lg border border-accent/40 bg-accent px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-accent/90 disabled:opacity-50"
+          >
+            📄 Download PDF
+          </button>
           {(["7d", "30d", "month"] as Period[]).map((p) => (
             <button
               key={p}

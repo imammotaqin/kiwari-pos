@@ -5,7 +5,7 @@ import type { Order } from "@/lib/types";
 import { PAYMENT_LABEL } from "@/lib/types";
 import { rupiah, formatDateTime } from "@/lib/format";
 import { encodeReceipt, printViaBluetooth } from "@/lib/thermal";
-import { printOrder } from "@/lib/print";
+import { saveReceiptAsJpeg } from "@/lib/saveReceipt";
 
 interface Props {
   order: Order;
@@ -50,8 +50,8 @@ export function ReceiptModal({ order, onClose }: Props) {
           <button onClick={handleBluetoothPrint} disabled={printing} className="btn-primary w-full">
             {printing ? "Menghubungkan printer…" : "🖨️ Cetak ke Printer Bluetooth"}
           </button>
-          <button onClick={() => printOrder(order)} className="btn-ghost w-full">
-            Cetak via Dialog Sistem
+          <button onClick={() => saveReceiptAsJpeg(order)} className="btn-ghost w-full">
+            💾 Simpan Struk (JPEG)
           </button>
           <button onClick={onClose} className="btn-ghost w-full">
             Selesai (transaksi baru)

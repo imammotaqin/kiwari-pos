@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import type { Order, OrderItem, PaymentMethod } from "@/lib/types";
 import { rupiah, formatTime, formatDateTime } from "@/lib/format";
 import { useAuth } from "@/components/AuthProvider";
-import { printOrder } from "@/lib/print";
+import { saveReceiptAsJpeg } from "@/lib/saveReceipt";
 import { encodeReceipt, printViaBluetooth } from "@/lib/thermal";
 
 interface WebOrder extends Order {
@@ -229,8 +229,8 @@ function DetailModal({
           <button onClick={bluetooth} disabled={printing} className="btn-primary w-full">
             {printing ? "Menghubungkan…" : "🖨️ Cetak Struk (Bluetooth)"}
           </button>
-          <button onClick={() => printOrder(order)} className="btn-ghost w-full">
-            Cetak via Dialog Sistem
+          <button onClick={() => saveReceiptAsJpeg(order)} className="btn-ghost w-full">
+            💾 Simpan Struk (JPEG)
           </button>
 
           {isPending ? (

@@ -6,7 +6,7 @@ import type { Order, OrderItem } from "@/lib/types";
 import { PAYMENT_LABEL } from "@/lib/types";
 import { rupiah, formatDateTime, todayJakarta } from "@/lib/format";
 import { useAuth } from "@/components/AuthProvider";
-import { printOrder } from "@/lib/print";
+import { saveReceiptAsJpeg } from "@/lib/saveReceipt";
 import { encodeReceipt, printViaBluetooth } from "@/lib/thermal";
 
 interface OrderRow extends Order {
@@ -144,7 +144,7 @@ function DetailModal({ order, onClose }: { order: OrderRow; onClose: () => void 
           <button onClick={bluetooth} disabled={printing} className="btn-primary w-full">
             {printing ? "Menghubungkan…" : "🖨️ Cetak Ulang (Bluetooth)"}
           </button>
-          <button onClick={() => printOrder(order)} className="btn-ghost w-full">Cetak via Dialog</button>
+          <button onClick={() => saveReceiptAsJpeg(order)} className="btn-ghost w-full">💾 Simpan Struk (JPEG)</button>
         </div>
       </div>
     </div>
