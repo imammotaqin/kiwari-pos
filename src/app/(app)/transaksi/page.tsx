@@ -111,7 +111,7 @@ function DetailModal({ order, onClose }: { order: OrderRow; onClose: () => void 
   async function bluetooth() {
     setPrinting(true);
     setErr("");
-    const r = await printViaBluetooth(encodeReceipt(order));
+    const r = await printViaBluetooth(await encodeReceipt(order));
     setPrinting(false);
     if (!r.ok && r.error) setErr(r.error);
   }

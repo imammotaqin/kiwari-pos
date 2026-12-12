@@ -15,12 +15,58 @@ import { PAYMENT_LABEL } from "./types";
 const ESC = 0x1b;
 const GS = 0x1d;
 
-function bytes(...arr: number[]): number[] {
-  return arr;
+/** Muat emblem logo, ubah ke raster 1-bit hitam/putih untuk dicetak. */
+async function loadLogoRaster(maxWidth = 192): Promise<{ width: number; height: number; bytes: Uint8Array } | null> {
+  try {
+    const img = new Image();
+    img.src = "/logo-emblem.png";
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("logo gagal dimuat"));
+    });
+
+    const size = maxWidth;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, size, size);
+    ctx.drawImage(img, 0, 0, size, size);
+
+    const imageData = ctx.getImageData(0, 0, size, size);
+    const px = imageData.data;
+
+    // Deteksi apakah logo dominan gelap (untuk invert, biar cocok di kertas putih)
+    let dark = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      if (lum < 128) dark++;
+    }
+    const invert = dark > (px.length / 4) * 0.5;
+
+    const bytesPerRow = Math.ceil(size / 8);
+    const bytes = new Uint8Array(bytesPerRow * size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const idx = (y * size + x) * 4;
+        const lum = 0.299 * px[idx] + 0.587 * px[idx + 1] + 0.114 * px[idx + 2];
+        let black = lum < 150;
+        if (invert) black = !black;
+        if (black) bytes[y * bytesPerRow + (x >> 3)] |= 0x80 >> (x & 7);
+      }
+    }
+    return { width: size, height: size, bytes };
+  } catch {
+    return null;
+  }
 }
 
-/** Struk jadi array byte ESC/POS. */
-export function encodeReceipt(order: Order): Uint8Array {
+/** Struk jadi array byte ESC/POS (termasuk logo). */
+export async function encodeReceipt(order: Order): Promise<Uint8Array> {
+  const logo = await loadLogoRaster(192);
   const encoder = new TextEncoder();
   const out: number[] = [];
 
@@ -42,9 +88,6 @@ export function encodeReceipt(order: Order): Uint8Array {
   };
   const bold = (on: boolean) => {
     out.push(ESC, 0x45, on ? 1 : 0);
-  };
-  const size = (w: number, h: number) => {
-    out.push(GS, 0x21, ((w - 1) << 4) | (h - 1)); // GS ! n
   };
   const cut = () => {
     out.push(GS, 0x56, 0x42, 0x00); // partial cut
@@ -85,9 +128,21 @@ export function encodeReceipt(order: Order): Uint8Array {
 
   init();
 
+  // Logo
+  if (logo) {
+    center();
+    const bytesPerRow = Math.ceil(logo.width / 8);
+    const xL = bytesPerRow & 0xff;
+    const xH = (bytesPerRow >> 8) & 0xff;
+    const yL = logo.height & 0xff;
+    const yH = (logo.height >> 8) & 0xff;
+    out.push(GS, 0x76, 0x30, 0x00, xL, xH, yL, yH); // GS v 0 — print raster bit image
+    for (let i = 0; i < logo.bytes.length; i++) out.push(logo.bytes[i]);
+    feed(1);
+  }
+
   // Kop
   center();
-  size(1, 1);
   bold(true);
   line("KOPI KIWARI TIKULON");
   bold(false);
@@ -219,7 +274,6 @@ export async function printViaBluetooth(bytesToPrint: Uint8Array): Promise<BlePr
       }
     }
     if (!service) {
-      // fallback: ambil service pertama yang ada
       const services = await server.getPrimaryServices();
       service = services[0] || null;
     }

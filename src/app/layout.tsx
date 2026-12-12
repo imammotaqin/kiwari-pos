@@ -9,6 +9,9 @@ const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "700"], vari
 export const metadata: Metadata = {
   title: "Kiwari POS",
   description: "Point of Sale Kopi Kiwari Tikulon",
+  icons: {
+    icon: "/favicon-coffee.svg",
+  },
 };
 
 export const viewport: Viewport = {

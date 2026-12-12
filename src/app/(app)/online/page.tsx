@@ -159,7 +159,7 @@ function DetailModal({
   async function bluetooth() {
     setPrinting(true);
     setErr("");
-    const r = await printViaBluetooth(encodeReceipt(order));
+    const r = await printViaBluetooth(await encodeReceipt(order));
     setPrinting(false);
     if (!r.ok && r.error) setErr(r.error);
   }

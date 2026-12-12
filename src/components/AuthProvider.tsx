@@ -24,18 +24,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .from("profiles")
       .select("id, email, full_name, role, created_at")
       .eq("id", userId)
-      .single();
+      .maybeSingle();
+
     if (error || !data) {
-      setProfile(null);
-      return;
+      // Jangan null-kan profil di sini: error sesaat tidak boleh memicu logout.
+      return null;
     }
-    setProfile({
+
+    const p: Profile = {
       id: data.id,
       email: data.email,
       full_name: data.full_name,
       role: data.role as Role,
       created_at: data.created_at,
-    });
+    };
+    setProfile(p);
+    return p;
   }, []);
 
   useEffect(() => {
@@ -51,14 +55,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
       const userId = session?.user?.id;
-      if (userId) {
-        loadProfile(userId);
-      } else {
+
+      if (event === "SIGNED_OUT") {
         setProfile(null);
+        setLoading(false);
+        return;
       }
-      setLoading(false);
+
+      if (userId) {
+        // Tahan loading=true sampai profil berhasil dimuat,
+        // supaya guard tidak redirect duluan.
+        setLoading(true);
+        loadProfile(userId).finally(() => active && setLoading(false));
+      }
     });
 
     return () => {
@@ -67,12 +79,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [loadProfile]);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
-    if (data.user) await loadProfile(data.user.id);
-    return {};
-  }, [loadProfile]);
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      setLoading(true);
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setLoading(false);
+        return { error: error.message };
+      }
+      if (data.user) await loadProfile(data.user.id);
+      setLoading(false);
+      return {};
+    },
+    [loadProfile]
+  );
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
