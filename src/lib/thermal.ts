@@ -66,7 +66,7 @@ async function loadLogoRaster(maxWidth = 192): Promise<{ width: number; height: 
 
 /** Struk jadi array byte ESC/POS (termasuk logo). */
 export async function encodeReceipt(order: Order): Promise<Uint8Array> {
-  const logo = await loadLogoRaster(320);
+  const logo = await loadLogoRaster(160);
   const encoder = new TextEncoder();
   const out: number[] = [];
 
@@ -83,9 +83,6 @@ export async function encodeReceipt(order: Order): Promise<Uint8Array> {
   const center = () => {
     out.push(ESC, 0x61, 0x01); // align center
   };
-  const left = () => {
-    out.push(ESC, 0x61, 0x00); // align left
-  };
   const bold = (on: boolean) => {
     out.push(ESC, 0x45, on ? 1 : 0);
   };
@@ -97,16 +94,6 @@ export async function encodeReceipt(order: Order): Promise<Uint8Array> {
   };
 
   const W = 32; // 58mm / font A ≈ 32 char
-  const pad = (s: string, width: number) => {
-    const visible = [...s].length;
-    if (visible >= width) return s.slice(0, width);
-    return s + " ".repeat(width - visible);
-  };
-  const pair = (l: string, r: string) => {
-    const avail = W - r.length;
-    const lv = [...l].length <= avail ? l : [...l].slice(0, avail).join("");
-    return lv + " ".repeat(Math.max(0, W - [...lv].length - [...r].length)) + r;
-  };
 
   const money = (v: number) => "Rp" + new Intl.NumberFormat("id-ID").format(Math.round(v || 0));
 
@@ -148,9 +135,8 @@ export async function encodeReceipt(order: Order): Promise<Uint8Array> {
   bold(false);
   line("Greenland Forest Hill Bogor");
   line("=".repeat(W));
-  left();
 
-  // Info transaksi
+  // Info transaksi (center)
   const d = new Date(order.created_at);
   const ts = d.toLocaleString("id-ID", {
     timeZone: "Asia/Jakarta",
@@ -160,45 +146,46 @@ export async function encodeReceipt(order: Order): Promise<Uint8Array> {
     hour: "2-digit",
     minute: "2-digit",
   });
-  line(pad(ts, 22) + " " + order.code);
-  line("Kasir : " + order.cashier_name);
+  line(ts);
+  line(order.code);
+  line("Kasir: " + order.cashier_name);
   line("-".repeat(W));
 
-  // Item
+  // Item (center)
   order.items.forEach((item: OrderItem) => {
     bold(true);
     line(item.name);
     bold(false);
-    if (item.note) line("  * " + item.note);
-    line(pair("  " + item.qty + " x " + money(item.price), money(item.subtotal)));
+    if (item.note) line("* " + item.note);
+    line(item.qty + " x " + money(item.price) + " = " + money(item.subtotal));
   });
 
   line("-".repeat(W));
 
-  // Total
+  // Total (center)
   bold(true);
-  line(pair("TOTAL", money(order.total)));
+  line("TOTAL  " + money(order.total));
   bold(false);
 
   if (order.source === "web") {
     const payLabel = order.customer_payment === "QRIS" ? "QRIS" : "Tunai";
-    line(pair("Metode", payLabel));
+    line("Metode: " + payLabel);
     line("-".repeat(W));
     bold(true);
     line("PENERIMA");
     bold(false);
-    if (order.customer_name) line("Nama  : " + order.customer_name);
-    if (order.customer_phone) line("WA    : " + order.customer_phone);
+    if (order.customer_name) line("Nama: " + order.customer_name);
+    if (order.customer_phone) line("WA: " + order.customer_phone);
     if (order.customer_address) {
       wrap("Alamat: " + order.customer_address, W).forEach((l) => line(l));
     }
     if (order.customer_note) {
-      wrap("Catat : " + order.customer_note, W).forEach((l) => line(l));
+      wrap("Catatan: " + order.customer_note, W).forEach((l) => line(l));
     }
   } else {
-    line(pair("Bayar", money(order.paid)));
-    line(pair("Kembali", money(order.change)));
-    line(pair("Metode", PAYMENT_LABEL[order.payment_method]));
+    line("Bayar: " + money(order.paid));
+    line("Kembali: " + money(order.change));
+    line("Metode: " + PAYMENT_LABEL[order.payment_method]);
   }
   feed(1);
 
