@@ -80,12 +80,12 @@ function ReceiptPreview({ order }: { order: Order }) {
         <div className="font-normal">Greenland Forest Hill Bogor</div>
         <div>{"=".repeat(W)}</div>
       </div>
-      <div className="text-center">{formatDateTime(order.created_at)}</div>
-      <div className="text-center">{order.code}</div>
-      <div className="text-center">Kasir: {order.cashier_name}</div>
-      <div className="text-center">{"-".repeat(W)}</div>
+      <div className="pl-4">{formatDateTime(order.created_at)}</div>
+      <div className="pl-4">{order.code}</div>
+      <div className="pl-4">Kasir: {order.cashier_name}</div>
+      <div className="pl-4">{"-".repeat(W - 3)}</div>
       {order.items.map((item, i) => (
-        <div key={i} className="mb-1 text-center">
+        <div key={i} className="mb-1 pl-4">
           <div className="font-bold">{item.name}</div>
           {item.note && <div>* {item.note}</div>}
           <div>
@@ -93,11 +93,11 @@ function ReceiptPreview({ order }: { order: Order }) {
           </div>
         </div>
       ))}
-      <div className="text-center">{"-".repeat(W)}</div>
-      <div className="text-center font-bold">TOTAL  {money(order.total)}</div>
-      <div className="text-center">Bayar: {money(order.paid)}</div>
-      <div className="text-center">Kembali: {money(order.change)}</div>
-      <div className="text-center">Metode: {PAYMENT_LABEL[order.payment_method]}</div>
+      <div className="pl-4">{"-".repeat(W - 3)}</div>
+      <div className="pl-4 font-bold">TOTAL  {money(order.total)}</div>
+      <div className="pl-4">Bayar: {money(order.paid)}</div>
+      <div className="pl-4">Kembali: {money(order.change)}</div>
+      <div className="pl-4">Metode: {PAYMENT_LABEL[order.payment_method]}</div>
       <div className="mt-2 text-center">
         <div className="font-bold">Terima kasih sudah ngopi!</div>
       </div>

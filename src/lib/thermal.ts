@@ -83,6 +83,9 @@ export async function encodeReceipt(order: Order): Promise<Uint8Array> {
   const center = () => {
     out.push(ESC, 0x61, 0x01); // align center
   };
+  const left = () => {
+    out.push(ESC, 0x61, 0x00); // align left
+  };
   const bold = (on: boolean) => {
     out.push(ESC, 0x45, on ? 1 : 0);
   };
@@ -94,6 +97,8 @@ export async function encodeReceipt(order: Order): Promise<Uint8Array> {
   };
 
   const W = 32; // 58mm / font A ≈ 32 char
+  const M = 3; // indent kiri body (agar tidak mepet tepi kertas)
+  const ind = (s: string) => " ".repeat(M) + s;
 
   const money = (v: number) => "Rp" + new Intl.NumberFormat("id-ID").format(Math.round(v || 0));
 
@@ -136,7 +141,8 @@ export async function encodeReceipt(order: Order): Promise<Uint8Array> {
   line("Greenland Forest Hill Bogor");
   line("=".repeat(W));
 
-  // Info transaksi (center)
+  // Info transaksi (rata kiri + indent)
+  left();
   const d = new Date(order.created_at);
   const ts = d.toLocaleString("id-ID", {
     timeZone: "Asia/Jakarta",
@@ -146,46 +152,46 @@ export async function encodeReceipt(order: Order): Promise<Uint8Array> {
     hour: "2-digit",
     minute: "2-digit",
   });
-  line(ts);
-  line(order.code);
-  line("Kasir: " + order.cashier_name);
-  line("-".repeat(W));
+  line(ind(ts));
+  line(ind(order.code));
+  line(ind("Kasir: " + order.cashier_name));
+  line(ind("-".repeat(W - M)));
 
-  // Item (center)
+  // Item (rata kiri + indent)
   order.items.forEach((item: OrderItem) => {
     bold(true);
-    line(item.name);
+    line(ind(item.name));
     bold(false);
-    if (item.note) line("* " + item.note);
-    line(item.qty + " x " + money(item.price) + " = " + money(item.subtotal));
+    if (item.note) line(ind("* " + item.note));
+    line(ind(item.qty + " x " + money(item.price) + " = " + money(item.subtotal)));
   });
 
-  line("-".repeat(W));
+  line(ind("-".repeat(W - M)));
 
-  // Total (center)
+  // Total (rata kiri + indent)
   bold(true);
-  line("TOTAL  " + money(order.total));
+  line(ind("TOTAL  " + money(order.total)));
   bold(false);
 
   if (order.source === "web") {
     const payLabel = order.customer_payment === "QRIS" ? "QRIS" : "Tunai";
-    line("Metode: " + payLabel);
-    line("-".repeat(W));
+    line(ind("Metode: " + payLabel));
+    line(ind("-".repeat(W - M)));
     bold(true);
-    line("PENERIMA");
+    line(ind("PENERIMA"));
     bold(false);
-    if (order.customer_name) line("Nama: " + order.customer_name);
-    if (order.customer_phone) line("WA: " + order.customer_phone);
+    if (order.customer_name) line(ind("Nama: " + order.customer_name));
+    if (order.customer_phone) line(ind("WA: " + order.customer_phone));
     if (order.customer_address) {
-      wrap("Alamat: " + order.customer_address, W).forEach((l) => line(l));
+      wrap("Alamat: " + order.customer_address, W - M).forEach((l) => line(ind(l)));
     }
     if (order.customer_note) {
-      wrap("Catatan: " + order.customer_note, W).forEach((l) => line(l));
+      wrap("Catatan: " + order.customer_note, W - M).forEach((l) => line(ind(l)));
     }
   } else {
-    line("Bayar: " + money(order.paid));
-    line("Kembali: " + money(order.change));
-    line("Metode: " + PAYMENT_LABEL[order.payment_method]);
+    line(ind("Bayar: " + money(order.paid)));
+    line(ind("Kembali: " + money(order.change)));
+    line(ind("Metode: " + PAYMENT_LABEL[order.payment_method]));
   }
   feed(1);
 
