@@ -41,7 +41,7 @@ export function Sidebar() {
       <div className="flex h-16 items-center gap-3 border-b border-white/10 px-3 md:px-4">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-emblem.png" alt="Kiwari" className="h-full w-full object-contain" />
+          <img src="/logo-full.png" alt="Kiwari" className="h-full w-full object-contain" />
         </div>
         <div className="hidden md:block">
           <p className="font-display text-sm font-semibold leading-tight">Kiwari POS</p>

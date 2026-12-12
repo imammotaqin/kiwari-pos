@@ -19,7 +19,7 @@ const GS = 0x1d;
 async function loadLogoRaster(maxWidth = 192): Promise<{ width: number; height: number; bytes: Uint8Array } | null> {
   try {
     const img = new Image();
-    img.src = "/logo-emblem.png";
+    img.src = "/logo.jpeg";
     await new Promise<void>((resolve, reject) => {
       img.onload = () => resolve();
       img.onerror = () => reject(new Error("logo gagal dimuat"));
@@ -66,7 +66,7 @@ async function loadLogoRaster(maxWidth = 192): Promise<{ width: number; height: 
 
 /** Struk jadi array byte ESC/POS (termasuk logo). */
 export async function encodeReceipt(order: Order): Promise<Uint8Array> {
-  const logo = await loadLogoRaster(192);
+  const logo = await loadLogoRaster(320);
   const encoder = new TextEncoder();
   const out: number[] = [];
 
@@ -146,7 +146,7 @@ export async function encodeReceipt(order: Order): Promise<Uint8Array> {
   bold(true);
   line("KOPI KIWARI TIKULON");
   bold(false);
-  line("TIKULON - SINCE 2025");
+  line("Greenland Forest Hill Bogor");
   line("=".repeat(W));
   left();
 

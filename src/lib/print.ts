@@ -51,9 +51,9 @@ export function printOrder(order: Order): void {
 </style></head>
 <body>
   <div class="receipt">
-    <div class="c"><img src="/logo-emblem.png" alt="Logo" style="width: 88px; height: 88px; object-fit: contain;" /></div>
+    <div class="c"><img src="/logo-full.png" alt="Logo" style="width: 96px; height: 96px; object-fit: contain;" /></div>
     <div class="c bold">KOPI KIWARI TIKULON</div>
-    <div class="c small">TIKULON - SINCE 2025</div>
+    <div class="c small">Greenland Forest Hill Bogor</div>
     <div class="line"></div>
     <div class="row"><span>${esc(formatDateTime(order.created_at))}</span><span>${esc(order.code)}</span></div>
     <div>Kasir : ${esc(order.cashier_name)}</div>

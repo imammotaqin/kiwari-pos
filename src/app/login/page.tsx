@@ -34,7 +34,7 @@ export default function LoginPage() {
         <div className="mb-8 text-center">
           <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-white p-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-emblem.png" alt="Kiwari" className="h-full w-full object-contain" />
+            <img src="/logo-full.png" alt="Kiwari" className="h-full w-full object-contain" />
           </div>
           <h1 className="font-display text-2xl font-bold text-cream">Kiwari POS</h1>
           <p className="mt-1 text-sm text-cream/60">Kopi Kiwari Tikulon · Kasir</p>

@@ -82,11 +82,11 @@ function ReceiptPreview({ order }: { order: Order }) {
     <div className="bg-white px-3 py-4 font-mono text-[11px] leading-relaxed text-black">
       <div className="mb-1 flex justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-emblem.png" alt="Logo Kiwari" className="h-16 w-16 object-contain" />
+        <img src="/logo-full.png" alt="Logo Kiwari" className="h-20 w-20 object-contain" />
       </div>
       <div className="text-center font-bold">
         <div>KOPI KIWARI TIKULON</div>
-        <div className="font-normal">TIKULON - SINCE 2025</div>
+        <div className="font-normal">Greenland Forest Hill Bogor</div>
         <div>{"=".repeat(W)}</div>
       </div>
       <div className="whitespace-pre-wrap break-words">
