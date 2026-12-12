@@ -39,9 +39,9 @@ export function Sidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-30 flex w-16 flex-col border-r border-brown/10 bg-ink text-cream md:w-60">
       <div className="flex h-16 items-center gap-3 border-b border-white/10 px-3 md:px-4">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-full.png" alt="Kiwari" className="h-full w-full object-contain" />
+          <img src="/logo-white.png" alt="Kiwari" className="h-full w-full object-contain" />
         </div>
         <div className="hidden md:block">
           <p className="font-display text-sm font-semibold leading-tight">Kiwari POS</p>

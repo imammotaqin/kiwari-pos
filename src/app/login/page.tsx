@@ -32,9 +32,9 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-ink px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-white p-1">
+          <div className="mx-auto mb-3 flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-full.png" alt="Kiwari" className="h-full w-full object-contain" />
+            <img src="/logo-white.png" alt="Kiwari" className="h-full w-full object-contain" />
           </div>
           <h1 className="font-display text-2xl font-bold text-cream">Kiwari POS</h1>
           <p className="mt-1 text-sm text-cream/60">Kopi Kiwari Tikulon · Kasir</p>

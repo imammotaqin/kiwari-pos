@@ -51,7 +51,7 @@ export function printOrder(order: Order): void {
 </style></head>
 <body>
   <div class="receipt">
-    <div class="c"><img src="/logo-full.png" alt="Logo" style="width: 96px; height: 96px; object-fit: contain;" /></div>
+    <div class="c"><img src="/logo-dark.png" alt="Logo" style="width: 96px; height: 96px; object-fit: contain;" /></div>
     <div class="c bold">KOPI KIWARI TIKULON</div>
     <div class="c small">Greenland Forest Hill Bogor</div>
     <div class="line"></div>
