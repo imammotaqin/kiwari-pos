@@ -215,6 +215,13 @@ alter table public.products    enable row level security;
 alter table public.orders      enable row level security;
 alter table public.order_items enable row level security;
 
+-- Privileges dasar (WAJIB — tanpa ini policy saja tidak cukup)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to anon;
+grant execute on all functions in schema public to authenticated;
+grant execute on all functions in schema public to anon;
+
 create policy "auth_all_profiles"    on public.profiles    for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
 create policy "auth_all_categories"  on public.categories  for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
 create policy "auth_all_products"    on public.products    for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
