@@ -181,7 +181,8 @@ export async function encodeReceipt(order: Order): Promise<Uint8Array> {
   bold(false);
 
   if (order.source === "web") {
-    line(pair("Metode", order.customer_payment || "Cash"));
+    const payLabel = order.customer_payment === "QRIS" ? "QRIS" : "Tunai";
+    line(pair("Metode", payLabel));
     line("-".repeat(W));
     bold(true);
     line("PENERIMA");

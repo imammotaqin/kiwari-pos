@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Order, OrderItem, PaymentMethod } from "@/lib/types";
-import { PAYMENT_LABEL } from "@/lib/types";
 import { rupiah, formatTime, formatDateTime } from "@/lib/format";
 import { useAuth } from "@/components/AuthProvider";
 import { printOrder } from "@/lib/print";
@@ -48,7 +47,9 @@ export default function OnlinePage() {
     };
   }, [load]);
 
-  async function markDone(order: WebOrder, method: PaymentMethod) {
+  async function markDone(order: WebOrder) {
+    // Metode bayar mengikuti pilihan pembeli di web (Cash/QRIS).
+    const method: PaymentMethod = order.customer_payment === "QRIS" ? "qris" : "cash";
     await supabase
       .from("orders")
       .update({ status: "paid", payment_method: method, paid: order.total, change: 0, cashier_id: profile?.id, cashier_name: profile?.full_name || profile?.email })
@@ -60,6 +61,13 @@ export default function OnlinePage() {
   async function cancel(order: WebOrder) {
     if (!confirm(`Batalkan pesanan ${order.code} dari ${order.customer_name}?`)) return;
     await supabase.from("orders").update({ status: "void" }).eq("id", order.id);
+    setDetail(null);
+    load();
+  }
+
+  async function removeOrder(order: WebOrder) {
+    if (!confirm(`Hapus permanen pesanan ${order.code} dari ${order.customer_name}? Data tidak bisa dikembalikan.`)) return;
+    await supabase.from("orders").delete().eq("id", order.id);
     setDetail(null);
     load();
   }
@@ -137,7 +145,9 @@ export default function OnlinePage() {
         </div>
       )}
 
-      {detail && <DetailModal order={detail} onClose={() => setDetail(null)} onDone={markDone} onCancel={cancel} />}
+      {detail && (
+        <DetailModal order={detail} onClose={() => setDetail(null)} onDone={markDone} onCancel={cancel} onRemove={removeOrder} />
+      )}
     </div>
   );
 }
@@ -147,11 +157,13 @@ function DetailModal({
   onClose,
   onDone,
   onCancel,
+  onRemove,
 }: {
   order: WebOrder;
   onClose: () => void;
-  onDone: (o: WebOrder, m: PaymentMethod) => void;
+  onDone: (o: WebOrder) => void;
   onCancel: (o: WebOrder) => void;
+  onRemove: (o: WebOrder) => void;
 }) {
   const [printing, setPrinting] = useState(false);
   const [err, setErr] = useState("");
@@ -187,7 +199,7 @@ function DetailModal({
           {order.customer_note && (
             <div className="flex justify-between gap-2"><span className="text-brown">Catatan</span><span className="text-right">{order.customer_note}</span></div>
           )}
-          <div className="flex justify-between"><span className="text-brown">Bayar</span><span>{order.customer_payment || "Cash"}</span></div>
+          <div className="flex justify-between"><span className="text-brown">Bayar</span><span>{order.customer_payment === "QRIS" ? "QRIS" : "Tunai"}</span></div>
         </div>
 
         {/* Item */}
@@ -222,22 +234,31 @@ function DetailModal({
           </button>
 
           {isPending ? (
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {(["cash", "qris", "debit"] as PaymentMethod[]).map((m) => (
-                <button key={m} onClick={() => onDone(order, m)} className="btn-ghost px-2 py-2 text-xs">
-                  ✅ {PAYMENT_LABEL[m]}
-                </button>
-              ))}
-            </div>
+            <button onClick={() => onDone(order)} className="btn-primary mt-1 w-full">
+              ✅ Tandai Selesai
+            </button>
           ) : null}
           <p className="text-center text-[11px] text-brown/50">
-            {isPending ? "Setelah dicetak, pilih metode bayar untuk menandai selesai." : "Pesanan ini sudah diproses."}
+            {isPending
+              ? `Pembayaran: ${order.customer_payment === "QRIS" ? "QRIS" : "Tunai"}. Setelah dicetak & dibayar, tandai selesai.`
+              : "Pesanan ini sudah diproses."}
           </p>
-          {isPending && (
-            <button onClick={() => onCancel(order)} className="w-full py-1 text-xs font-semibold text-red-600 hover:underline">
-              Batalkan pesanan
+          <div className="flex gap-2">
+            {isPending && (
+              <button
+                onClick={() => onCancel(order)}
+                className="flex-1 rounded-lg border border-brown/20 py-2 text-xs font-semibold text-brown hover:bg-brown/5"
+              >
+                Batalkan
+              </button>
+            )}
+            <button
+              onClick={() => onRemove(order)}
+              className="flex-1 rounded-lg border border-red-200 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+            >
+              Hapus Pesanan
             </button>
-          )}
+          </div>
         </div>
       </div>
     </div>

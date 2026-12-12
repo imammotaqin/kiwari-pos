@@ -21,8 +21,9 @@ export function printOrder(order: Order): void {
     .join("");
 
   const isWeb = order.source === "web";
+  const payLabel = order.customer_payment === "QRIS" ? "QRIS" : "Tunai";
   const paymentSection = isWeb
-    ? `<div class="row"><span>Metode</span><span>${esc(order.customer_payment || "Cash")}</span></div>
+    ? `<div class="row"><span>Metode</span><span>${esc(payLabel)}</span></div>
        <div class="line"></div>
        <div class="bold">PENERIMA</div>
        ${order.customer_name ? `<div>Nama : ${esc(order.customer_name)}</div>` : ""}
